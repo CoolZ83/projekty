@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mój plan treningowy</title>
+<meta name="description" content="Prosty planer treningów: plan na 7 dni, ciężary, historia tygodni, kalorie i waga.">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mój trening">
 <style>
   :root {
     --bg: #0f1115;
@@ -38,29 +47,51 @@
     margin-bottom: 12px;
   }
   h1 {
-    margin: 0 0 12px;
+    margin: 0;
     font-size: clamp(26px, 6vw, 36px);
     font-weight: 800;
     letter-spacing: -0.5px;
     text-transform: uppercase;
   }
   h1 span { color: var(--accent); }
-  .trainer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .trainer label { color: var(--muted); font-size: 14px; }
-  .trainer input {
-    flex: 1; min-width: 180px;
-    background: transparent;
-    border: none;
-    border-bottom: 2px dashed var(--line);
-    color: var(--text);
-    font-size: 18px; font-weight: 600;
-    padding: 4px 2px;
+  /* Podpowiedź instalacji */
+  .install {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--accent); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 12px; font-size: 14px;
   }
-  .trainer input:focus { outline: none; border-bottom-color: var(--accent); }
+  .install img { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; }
+  .install div { flex: 1; min-width: 0; }
+  .install b { display: block; font-size: 15px; }
+  .install .muted { color: var(--muted); }
+  .install .btn { padding: 9px 14px; flex-shrink: 0; }
+  .install .close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; padding: 0 4px; }
+
+  /* Notatki */
+  textarea {
+    width: 100%; min-height: 44px; resize: none; overflow: hidden;
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font: inherit; font-size: 16px; line-height: 1.45; padding: 10px 12px;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder { color: #5b6372; }
+  .week-notes textarea { min-height: 96px; }
+  .week-notes .note { margin-top: 8px; }
+  .day-note { margin-top: 10px; }
+  .note-btn {
+    margin-top: 10px; background: none; border: 1px dashed var(--line); color: var(--muted);
+    border-radius: 10px; padding: 8px 12px; font-size: 14px; cursor: pointer; width: 100%; text-align: left;
+  }
+  .note-btn:hover { color: var(--text); border-color: var(--muted); }
+  .w-note {
+    margin: 6px 0 2px; padding: 8px 10px; border-left: 3px solid var(--accent);
+    background: var(--card-2); border-radius: 0 8px 8px 0; font-size: 14px; white-space: pre-wrap;
+  }
+  .w-note.week-level { margin-top: 12px; }
 
   /* Zakładki */
   .tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
     background: var(--card); border: 1px solid var(--line);
     border-radius: 14px; padding: 6px; margin-bottom: 12px;
   }
@@ -219,11 +250,59 @@
   .cmp-val { white-space: nowrap; font-weight: 700; display: flex; align-items: center; gap: 6px; }
   .cmp-val .muted { color: var(--muted); font-weight: 400; }
   .trend { display: inline-grid; place-content: center; width: 24px; height: 24px; border-radius: 7px; font-size: 13px; }
-  .trend.up { background: rgba(74,222,128,.15); color: var(--up); }
-  .trend.down { background: rgba(255,107,107,.15); color: var(--down); }
-  .trend.same { background: var(--card-2); color: var(--muted); }
-  .val-up { color: var(--up); }
-  .val-down { color: var(--down); }
+  .trend.good { background: rgba(74,222,128,.15); color: var(--up); }
+  .trend.bad { background: rgba(255,107,107,.15); color: var(--down); }
+  .trend.same, .trend.neutral { background: var(--card-2); color: var(--muted); }
+  .val-good { color: var(--up); }
+  .val-bad { color: var(--down); }
+
+  /* Kalorie */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 10px; }
+  .field.full { grid-column: 1 / -1; }
+  .field > label, .field > .field-title {
+    display: block; color: var(--muted); font-size: 12px;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .field input[type="text"] {
+    width: 100%; background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font-size: 16px; font-weight: 700; padding: 10px 12px;
+  }
+  .field input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  .seg {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px;
+  }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label {
+    text-align: center; padding: 9px 4px; border-radius: 9px; cursor: pointer;
+    font-weight: 700; color: var(--muted); font-size: 15px;
+  }
+  .seg input:checked + label { background: var(--accent); color: var(--accent-dark); }
+  .seg input:focus-visible + label { outline: 2px solid var(--accent); }
+
+  .cal-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+  .cal-big { font-size: 46px; font-weight: 800; color: var(--accent); line-height: 1.1; margin: 4px 0; }
+  .cal-big span { font-size: 18px; color: var(--muted); font-weight: 700; }
+  .cal-sub { color: var(--muted); font-size: 14px; }
+  .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .macros div { background: var(--card-2); border-radius: 10px; padding: 10px; }
+  .macros small { display: block; color: var(--muted); font-size: 12px; }
+  .macros b { display: block; font-size: 20px; }
+  .macros span { color: var(--muted); font-size: 12px; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+  .warn { color: #ffb84d; font-size: 14px; margin: 12px 0 0; }
+
+  .wl-total {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--card-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .wl-total small { color: var(--muted); font-size: 13px; }
+  .wl-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .wl-row:first-of-type { border-top: none; }
+  .wl-name { flex: 1; min-width: 0; font-weight: 700; }
+  .wl-name small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .wl-kg { font-weight: 800; font-size: 17px; white-space: nowrap; }
+  .wl-delta { min-width: 84px; display: flex; gap: 6px; justify-content: flex-end; align-items: center; font-size: 13px; font-weight: 700; white-space: nowrap; }
 
   details.week { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
   details.week summary {
@@ -253,6 +332,8 @@
   .empty-card b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
 
   @media (max-width: 420px) {
+    .tab { font-size: 14px; padding: 11px 2px; letter-spacing: 0; }
+    .tab .count { margin-left: 4px; }
     .compare-pick { grid-template-columns: 1fr; }
     .compare-pick .arrow { display: none; }
     li { gap: 8px; }
@@ -266,15 +347,19 @@
 <div class="wrap">
   <header>
     <h1>Mój plan <span>treningowy</span></h1>
-    <div class="trainer">
-      <label for="trainer">Trener:</label>
-      <input id="trainer" type="text" placeholder="Wpisz imię trenera" autocomplete="off">
-    </div>
   </header>
+
+  <aside class="install" id="installBox" hidden>
+    <img src="icon-192.png" alt="">
+    <div><b>Zainstaluj na telefonie</b><span class="muted" id="installText"></span></div>
+    <button class="btn" id="installBtn" type="button" hidden>Zainstaluj</button>
+    <button class="close" id="installClose" type="button" aria-label="Zamknij">×</button>
+  </aside>
 
   <nav class="tabs" role="tablist">
     <button class="tab" id="tabPlan" role="tab" aria-selected="true" type="button">Plan</button>
     <button class="tab" id="tabHistory" role="tab" aria-selected="false" type="button">Historia<span class="count" id="historyCount">0</span></button>
+    <button class="tab" id="tabCalories" role="tab" aria-selected="false" type="button">Kalorie</button>
   </nav>
 
   <!-- ZAKŁADKA: PLAN -->
@@ -292,8 +377,14 @@
 
     <main class="days" id="days"></main>
 
+    <section class="card week-notes" style="margin-top:12px">
+      <h2><label for="weekNote">Notatki do tygodnia</label></h2>
+      <textarea id="weekNote" placeholder="Jak poszedł tydzień? Co poprawić, ile spałeś, co bolało…"></textarea>
+      <p class="note">Notatki zapiszą się w Historii razem z tym tygodniem.</p>
+    </section>
+
     <button class="new-week" id="newWeek" type="button">Nowy tydzień</button>
-    <p class="hint">Obecny tydzień trafi do Historii, a odhaczenia się wyczyszczą.<br>Wszystko zapisuje się samo na tym urządzeniu.</p>
+    <p class="hint">Obecny tydzień trafi do Historii, a odhaczenia i notatki się wyczyszczą.<br>Pamiętaj co tydzień wpisać wagę w zakładce Kalorie.<br>Wszystko zapisuje się samo na tym urządzeniu.</p>
   </div>
 
   <!-- ZAKŁADKA: HISTORIA -->
@@ -310,6 +401,51 @@
 
     <h2 style="margin:8px 4px 0">Zapisane tygodnie</h2>
     <div class="section" id="weeks"></div>
+  </div>
+
+  <!-- ZAKŁADKA: KALORIE -->
+  <div id="viewCalories" class="section" hidden>
+    <section class="card">
+      <h2>Twoje dane</h2>
+      <div class="form-grid">
+        <div class="field full">
+          <span class="field-title">Płeć</span>
+          <div class="seg" role="radiogroup" aria-label="Płeć">
+            <input type="radio" name="sex" id="sexK" value="k"><label for="sexK">Kobieta</label>
+            <input type="radio" name="sex" id="sexM" value="m"><label for="sexM">Mężczyzna</label>
+          </div>
+        </div>
+        <div class="field"><label for="calAge">Wiek</label><input type="text" inputmode="numeric" id="calAge" placeholder="lata"></div>
+        <div class="field"><label for="calHeight">Wzrost</label><input type="text" inputmode="decimal" id="calHeight" placeholder="cm"></div>
+        <div class="field"><label for="calWeight">Waga</label><input type="text" inputmode="decimal" id="calWeight" placeholder="kg"></div>
+        <div class="field full">
+          <label for="calActivity">Aktywność</label>
+          <select id="calActivity">
+            <option value="1.2">Siedzący tryb, bez treningów</option>
+            <option value="1.375">Lekka – 1–3 treningi w tygodniu</option>
+            <option value="1.55">Średnia – 3–5 treningów w tygodniu</option>
+            <option value="1.725">Duża – 6–7 treningów w tygodniu</option>
+            <option value="1.9">Bardzo duża – praca fizyczna i treningi</option>
+          </select>
+        </div>
+        <div class="field full">
+          <span class="field-title">Cel</span>
+          <div class="seg" role="radiogroup" aria-label="Cel">
+            <input type="radio" name="goal" id="goalLose" value="lose"><label for="goalLose">Schudnąć</label>
+            <input type="radio" name="goal" id="goalKeep" value="keep"><label for="goalKeep">Utrzymać</label>
+            <input type="radio" name="goal" id="goalGain" value="gain"><label for="goalGain">Przytyć</label>
+          </div>
+        </div>
+      </div>
+      <p class="note">Wagę wpisuj raz w tygodniu, najlepiej rano. Po kliknięciu „Nowy tydzień” zapisze się w Historii.</p>
+    </section>
+
+    <section class="card" id="calResult" aria-live="polite"></section>
+
+    <section class="card">
+      <h2>Waga tydzień po tygodniu</h2>
+      <div id="weightList"></div>
+    </section>
   </div>
 </div>
 
@@ -331,7 +467,12 @@
   function makeItem(text) { return { id: nextId++, text: text, done: false, kg: "" }; }
 
   function defaultState() {
-    return { trainer: "", days: DEFAULT_PLAN.map(list => list.map(makeItem)), history: [] };
+    return { days: DEFAULT_PLAN.map(list => list.map(makeItem)), history: [], profile: defaultProfile(),
+             note: "", dayNotes: ["", "", "", "", "", "", ""] };
+  }
+
+  function defaultProfile() {
+    return { sex: "", age: "", height: "", weight: "", activity: "1.375", goal: "keep" };
   }
 
   function load() {
@@ -340,6 +481,10 @@
       if (saved && Array.isArray(saved.days) && saved.days.length === 7) {
         // Uzupełnij dane zapisane przez starszą wersję strony
         if (!Array.isArray(saved.history)) saved.history = [];
+        saved.profile = Object.assign(defaultProfile(), saved.profile || {});
+        if (typeof saved.note !== "string") saved.note = "";
+        if (!Array.isArray(saved.dayNotes) || saved.dayNotes.length !== 7) saved.dayNotes = ["", "", "", "", "", "", ""];
+        delete saved.trainer; // pole trenera zostało usunięte
         saved.days.forEach(day => day.forEach(item => {
           if (item.kg === undefined) item.kg = "";
           nextId = Math.max(nextId, item.id + 1);
@@ -384,7 +529,8 @@
   const todayIndex = (new Date().getDay() + 6) % 7;
 
   const daysEl = document.getElementById("days");
-  const trainerEl = document.getElementById("trainer");
+  // Pole tekstowe rośnie razem z wpisanym tekstem
+  function autoGrow(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
 
   /* ---------- PLAN ---------- */
 
@@ -471,7 +617,29 @@
       });
       card.appendChild(form);
 
+      // Notatka do dnia – pokazuje się po kliknięciu albo gdy już coś wpisano
+      const noteBox = el("div", "day-note");
+      const ta = el("textarea");
+      ta.placeholder = "Notatka do treningu…";
+      ta.value = state.dayNotes[dayIndex] || "";
+      ta.setAttribute("aria-label", "Notatka: " + DAY_NAMES[dayIndex]);
+      ta.addEventListener("input", () => { state.dayNotes[dayIndex] = ta.value; save(); autoGrow(ta); });
+      noteBox.appendChild(ta);
+      const noteBtn = el("button", "note-btn", "📝 Dodaj notatkę");
+      noteBtn.type = "button";
+      noteBtn.addEventListener("click", () => {
+        noteBtn.hidden = true;
+        noteBox.hidden = false;
+        autoGrow(ta);
+        ta.focus();
+      });
+      const hasNote = !!(state.dayNotes[dayIndex] || "").trim();
+      noteBox.hidden = !hasNote;
+      noteBtn.hidden = hasNote;
+      card.append(noteBtn, noteBox);
+
       daysEl.appendChild(card);
+      if (hasNote) autoGrow(ta);
     });
     updateProgress();
   }
@@ -492,8 +660,8 @@
     const opts = state.history
       .slice()
       .sort((a, b) => a.savedAt.localeCompare(b.savedAt))
-      .map(w => ({ value: String(w.id), label: w.title + " · " + fmtDate(w.savedAt), days: w.days }));
-    opts.push({ value: "current", label: "Obecny tydzień (trwa)", days: state.days });
+      .map(w => ({ value: String(w.id), label: w.title + " · " + fmtDate(w.savedAt), days: w.days, weight: w.weight }));
+    opts.push({ value: "current", label: "Obecny tydzień (trwa)", days: state.days, weight: state.profile.weight });
     return opts;
   }
 
@@ -547,6 +715,16 @@
     result.appendChild(summary);
 
     let anyRow = false;
+    const wa = parseKg(A.weight), wb = parseKg(B.weight);
+    if (wa !== null || wb !== null) {
+      anyRow = true;
+      const block = el("div", "cmp-day");
+      block.appendChild(el("h3", "", "Waga ciała"));
+      const row = el("div", "cmp-row");
+      row.append(el("span", "cmp-name", "Waga"), cmpVal(wa, wb, currentGoal().weightUp));
+      block.appendChild(row);
+      result.appendChild(block);
+    }
     for (let d = 0; d < 7; d++) {
       // Ćwiczenia z obu tygodni w danym dniu, dopasowane po nazwie
       const names = [];
@@ -571,28 +749,13 @@
         // krótka nazwa: część przed "–" (np. "Przysiady")
         row.appendChild(el("span", "cmp-name", n.split(" – ")[0]));
 
-        const val = el("span", "cmp-val");
-        val.appendChild(el("span", a === null ? "muted" : "", a === null ? "brak" : fmtKg(a)));
-        val.appendChild(el("span", "muted", "→"));
-        let cls = "", trend = null;
-        if (a !== null && b !== null) {
-          if (b > a) { cls = "val-up"; trend = ["up", "▲"]; }
-          else if (b < a) { cls = "val-down"; trend = ["down", "▼"]; }
-          else { trend = ["same", "="]; }
-        }
-        val.appendChild(el("span", b === null ? "muted" : cls, b === null ? "brak" : fmtKg(b)));
-        if (trend) {
-          const t = el("span", "trend " + trend[0], trend[1]);
-          t.title = trend[0] === "up" ? "Postęp" : trend[0] === "down" ? "Mniej niż wcześniej" : "Bez zmian";
-          val.appendChild(t);
-        }
-        row.appendChild(val);
+        row.appendChild(cmpVal(a, b, true));
         block.appendChild(row);
       });
       result.appendChild(block);
     }
     if (!anyRow) {
-      result.appendChild(el("p", "empty", "W wybranych tygodniach nie wpisano jeszcze żadnych ciężarów."));
+      result.appendChild(el("p", "empty", "W wybranych tygodniach nie wpisano jeszcze ciężarów ani wagi."));
     }
   }
 
@@ -624,9 +787,18 @@
       fill.style.width = p.pct + "%";
       bar.appendChild(fill);
       body.appendChild(bar);
+      const wkg = parseKg(week.weight);
+      if (wkg !== null) {
+        const wrow = el("div", "w-row");
+        wrow.append(el("span", "mark yes", "⚖"), el("span", "name", "Waga ciała"), el("span", "w-kg", fmtKg(wkg)));
+        body.appendChild(wrow);
+      }
+
+      if ((week.note || "").trim()) body.appendChild(el("div", "w-note week-level", week.note));
 
       week.days.forEach((items, d) => {
-        if (!items.length) return;
+        const dayNote = ((week.dayNotes || [])[d] || "").trim();
+        if (!items.length && !dayNote) return;
         const dayBox = el("div", "w-day");
         dayBox.appendChild(el("h3", "", DAY_NAMES[d]));
         items.forEach(i => {
@@ -637,6 +809,7 @@
           if (kg !== null) row.appendChild(el("span", "w-kg", fmtKg(kg)));
           dayBox.appendChild(row);
         });
+        if (dayNote) dayBox.appendChild(el("div", "w-note", dayNote));
         body.appendChild(dayBox);
       });
 
@@ -660,45 +833,253 @@
 
   /* ---------- ZAKŁADKI ---------- */
 
+  const TABS = {
+    plan:     ["tabPlan", "viewPlan", () => renderPlan()],
+    history:  ["tabHistory", "viewHistory", () => renderHistory()],
+    calories: ["tabCalories", "viewCalories", () => updateCalories()]
+  };
   function showTab(name) {
-    const isPlan = name === "plan";
-    document.getElementById("tabPlan").setAttribute("aria-selected", isPlan);
-    document.getElementById("tabHistory").setAttribute("aria-selected", !isPlan);
-    document.getElementById("viewPlan").hidden = !isPlan;
-    document.getElementById("viewHistory").hidden = isPlan;
-    if (isPlan) renderPlan(); else renderHistory();
+    Object.entries(TABS).forEach(([key, [tabId, viewId]]) => {
+      document.getElementById(tabId).setAttribute("aria-selected", key === name);
+      document.getElementById(viewId).hidden = key !== name;
+    });
+    TABS[name][2]();
     window.scrollTo(0, 0);
   }
-  document.getElementById("tabPlan").addEventListener("click", () => showTab("plan"));
-  document.getElementById("tabHistory").addEventListener("click", () => showTab("history"));
+  Object.entries(TABS).forEach(([key, [tabId]]) =>
+    document.getElementById(tabId).addEventListener("click", () => showTab(key)));
+
+  /* ---------- KALORIE I WAGA ---------- */
+
+  const GOALS = {
+    lose: { label: "schudnąć", factor: 0.85, protein: 2.0, weightUp: false },
+    keep: { label: "utrzymać wagę", factor: 1.0, protein: 1.6, weightUp: null },
+    gain: { label: "przytyć", factor: 1.1, protein: 1.8, weightUp: true }
+  };
+  function currentGoal() { return GOALS[state.profile.goal] || GOALS.keep; }
+
+  // Strzałka: goodUp = true (więcej = lepiej), false (mniej = lepiej), null (bez oceny)
+  function trendInfo(a, b, goodUp) {
+    if (a === null || b === null) return null;
+    if (b === a) return { cls: "same", sym: "=", title: "Bez zmian" };
+    const up = b > a;
+    const good = goodUp === null ? null : up === goodUp;
+    return { cls: good === null ? "neutral" : good ? "good" : "bad", sym: up ? "▲" : "▼", title: up ? "Więcej" : "Mniej" };
+  }
+  function cmpVal(a, b, goodUp) {
+    const val = el("span", "cmp-val");
+    val.appendChild(el("span", a === null ? "muted" : "", a === null ? "brak" : fmtKg(a)));
+    val.appendChild(el("span", "muted", "→"));
+    const t = trendInfo(a, b, goodUp);
+    val.appendChild(el("span", b === null ? "muted" : (t ? "val-" + t.cls : ""), b === null ? "brak" : fmtKg(b)));
+    if (t) { const s = el("span", "trend " + t.cls, t.sym); s.title = t.title; val.appendChild(s); }
+    return val;
+  }
+  function fmtDelta(d) {
+    if (Math.abs(d) < 0.005) return "0 kg";
+    return (d > 0 ? "+" : "−") + fmtKg(Math.abs(d));
+  }
+
+  // Wzór Mifflin-St Jeor
+  function calcCalories(p) {
+    const w = parseKg(p.weight), h = parseKg(p.height), a = parseKg(p.age);
+    if (!p.sex || w === null || h === null || a === null) return { missing: true };
+    if (a < 14 || a > 100 || h < 120 || h > 230 || w < 30 || w > 300) return { invalid: true };
+    const goal = GOALS[p.goal] || GOALS.keep;
+    const round10 = n => Math.round(n / 10) * 10;
+    const bmr = 10 * w + 6.25 * h - 5 * a + (p.sex === "m" ? 5 : -161);
+    const tdee = bmr * (parseFloat(p.activity) || 1.375);
+    let target = tdee * goal.factor;
+    const min = p.sex === "m" ? 1500 : 1200;
+    const floored = target < min;
+    if (floored) target = min;
+    target = round10(target);
+    const protein = Math.round(w * goal.protein);
+    const fat = Math.round(target * 0.25 / 9);
+    const carbs = Math.max(0, Math.round((target - protein * 4 - fat * 9) / 4));
+    return { bmr: round10(bmr), tdee: round10(tdee), target, protein, fat, carbs, floored };
+  }
+
+  function updateCalories() {
+    const box = document.getElementById("calResult");
+    box.innerHTML = "";
+    const r = calcCalories(state.profile);
+    if (r.missing || r.invalid) {
+      box.appendChild(el("h2", "", "Twoje kalorie"));
+      box.appendChild(el("p", "empty", r.missing
+        ? "Uzupełnij wszystkie dane powyżej, a tu pojawi się wynik."
+        : "Sprawdź dane: wiek 14–100 lat, wzrost 120–230 cm, waga 30–300 kg."));
+    } else {
+      box.appendChild(el("div", "cal-label", "Jedz dziennie około"));
+      const big = el("div", "cal-big");
+      big.append(document.createTextNode(r.target.toLocaleString("pl-PL")), el("span", "", " kcal"));
+      box.appendChild(big);
+      box.appendChild(el("div", "cal-sub", "Cel: " + currentGoal().label + " · Twoje dzienne spalanie: ok. " + r.tdee.toLocaleString("pl-PL") + " kcal"));
+
+      const macros = el("div", "macros");
+      [["Białko", r.protein, 4], ["Tłuszcze", r.fat, 9], ["Węglowodany", r.carbs, 4]].forEach(([name, g, k]) => {
+        const m = el("div");
+        m.append(el("small", "", name), el("b", "", g + " g"), el("span", "", (g * k).toLocaleString("pl-PL") + " kcal"));
+        macros.appendChild(m);
+      });
+      box.appendChild(macros);
+
+      if (r.floored) box.appendChild(el("p", "warn", "Wynik podniesiono do bezpiecznego minimum. Nie schodź niżej bez konsultacji z dietetykiem lub lekarzem."));
+      box.appendChild(el("p", "note", "To szacunek. Obserwuj wagę przez 2–3 tygodnie i jeśli waga nie zmienia się tak, jak chcesz, skoryguj kalorie o 100–200 kcal."));
+    }
+    renderWeightLog();
+  }
+
+  function renderWeightLog() {
+    const box = document.getElementById("weightList");
+    box.innerHTML = "";
+    const entries = state.history.slice()
+      .sort((a, b) => a.savedAt.localeCompare(b.savedAt))
+      .filter(w => parseKg(w.weight) !== null)
+      .map(w => ({ name: w.title, sub: fmtDate(w.savedAt), kg: parseKg(w.weight) }));
+    const now = parseKg(state.profile.weight);
+    if (now !== null) entries.push({ name: "Teraz", sub: "obecny tydzień", kg: now });
+
+    if (entries.length === 0) {
+      box.appendChild(el("p", "empty", "Wpisz swoją wagę powyżej. Co tydzień, po kliknięciu „Nowy tydzień”, waga zapisze się w historii, a tu zobaczysz zmiany."));
+      return;
+    }
+    const goodUp = currentGoal().weightUp;
+
+    if (entries.length > 1) {
+      const first = entries[0], last = entries[entries.length - 1];
+      const t = trendInfo(first.kg, last.kg, goodUp);
+      const total = el("div", "wl-total");
+      total.appendChild(el("small", "", "Zmiana od początku"));
+      const v = el("span", "wl-delta");
+      v.appendChild(el("span", "val-" + t.cls, fmtDelta(last.kg - first.kg)));
+      v.appendChild(el("span", "trend " + t.cls, t.sym));
+      total.appendChild(v);
+      box.appendChild(total);
+    }
+
+    // Najnowsze na górze, przy każdym zmiana względem poprzedniego tygodnia
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const e = entries[i], prev = entries[i - 1];
+      const row = el("div", "wl-row");
+      const name = el("div", "wl-name", e.name);
+      name.appendChild(el("small", "", e.sub));
+      const delta = el("div", "wl-delta");
+      if (prev) {
+        const t = trendInfo(prev.kg, e.kg, goodUp);
+        delta.append(el("span", "val-" + t.cls, fmtDelta(e.kg - prev.kg)), el("span", "trend " + t.cls, t.sym));
+      }
+      row.append(name, el("div", "wl-kg", fmtKg(e.kg)), delta);
+      box.appendChild(row);
+    }
+  }
+
+  function initCalories() {
+    const p = state.profile;
+    const fields = { calAge: "age", calHeight: "height", calWeight: "weight" };
+    Object.entries(fields).forEach(([id, key]) => {
+      const input = document.getElementById(id);
+      input.value = p[key] || "";
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/[^0-9.,]/g, "");
+        p[key] = input.value;
+        save();
+        updateCalories();
+      });
+    });
+    const act = document.getElementById("calActivity");
+    act.value = p.activity;
+    act.addEventListener("change", () => { p.activity = act.value; save(); updateCalories(); });
+    document.querySelectorAll('input[name="sex"], input[name="goal"]').forEach(radio => {
+      radio.checked = p[radio.name] === radio.value;
+      radio.addEventListener("change", () => { p[radio.name] = radio.value; save(); updateCalories(); });
+    });
+  }
 
   /* ---------- POZOSTAŁE ---------- */
 
-  trainerEl.value = state.trainer || "";
-  trainerEl.addEventListener("input", () => {
-    state.trainer = trainerEl.value;
-    save();
-  });
+  const weekNoteEl = document.getElementById("weekNote");
+  weekNoteEl.value = state.note || "";
+  weekNoteEl.addEventListener("input", () => { state.note = weekNoteEl.value; save(); autoGrow(weekNoteEl); });
 
   document.getElementById("newWeek").addEventListener("click", () => {
-    if (!confirm("Zakończyć ten tydzień?\n\nZostanie zapisany w Historii (z odhaczeniami i ciężarami), a potem odhaczenia się wyczyszczą. Ćwiczenia i ciężary zostają w planie.")) return;
+    if (!confirm("Zakończyć ten tydzień?\n\nZostanie zapisany w Historii (z odhaczeniami, ciężarami, wagą i notatkami), a potem odhaczenia i notatki się wyczyszczą. Ćwiczenia i ciężary zostają w planie.")) return;
     // 1. Zapisz kopię obecnego tygodnia do historii
     state.history.push({
       id: nextId++,
       title: "Tydzień " + (state.history.reduce((m, w) => Math.max(m, w.number || 0), 0) + 1),
       number: state.history.reduce((m, w) => Math.max(m, w.number || 0), 0) + 1,
       savedAt: new Date().toISOString(),
+      weight: state.profile.weight || "",
+      note: state.note || "",
+      dayNotes: state.dayNotes.slice(),
       days: state.days.map(day => day.map(i => ({ text: i.text, done: i.done, kg: i.kg || "" })))
     });
-    // 2. Wyczyść odhaczenia
+    // 2. Wyczyść odhaczenia i notatki
     state.days.forEach(day => day.forEach(item => { item.done = false; }));
+    state.note = "";
+    state.dayNotes = ["", "", "", "", "", "", ""];
+    weekNoteEl.value = "";
+    autoGrow(weekNoteEl);
     save();
     renderPlan();
     document.getElementById("historyCount").textContent = state.history.length;
   });
 
   document.getElementById("historyCount").textContent = state.history.length;
+  initCalories();
   renderPlan();
+  autoGrow(weekNoteEl);
+
+  /* ---------- APLIKACJA NA TELEFON ---------- */
+
+  // Działanie bez internetu (tylko gdy strona jest otwarta z adresu, nie z pliku)
+  const fromWeb = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if ("serviceWorker" in navigator && fromWeb) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  // Podpowiedź „Zainstaluj na telefonie”
+  (function () {
+    const box = document.getElementById("installBox");
+    const text = document.getElementById("installText");
+    const btn = document.getElementById("installBtn");
+    const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    let dismissed = false;
+    try { dismissed = localStorage.getItem("moj-plan-install-ukryj") === "1"; } catch (e) {}
+    if (installed || dismissed || !fromWeb) return;
+
+    document.getElementById("installClose").addEventListener("click", () => {
+      box.hidden = true;
+      try { localStorage.setItem("moj-plan-install-ukryj", "1"); } catch (e) {}
+    });
+
+    // Android / Chrome: przeglądarka sama proponuje instalację
+    let promptEvent = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      promptEvent = e;
+      text.textContent = "Ikonka na ekranie, działa bez internetu.";
+      btn.hidden = false;
+      box.hidden = false;
+    });
+    btn.addEventListener("click", async () => {
+      if (!promptEvent) return;
+      promptEvent.prompt();
+      await promptEvent.userChoice;
+      promptEvent = null;
+      box.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => { box.hidden = true; });
+
+    // iPhone / iPad: trzeba to zrobić ręcznie w Safari
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      text.textContent = "W Safari stuknij „Udostępnij” (kwadrat ze strzałką), potem „Do ekranu początkowego”.";
+      box.hidden = false;
+    }
+  })();
 </script>
 </body>
 </html>
