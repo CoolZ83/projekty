@@ -1,6 +1,6 @@
 // Pozwala stronie działać bez internetu.
 // Najpierw próbuje pobrać najnowszą wersję z internetu, a gdy go nie ma – używa zapisanej kopii.
-const CACHE = "moj-plan-v1";
+const CACHE = "moj-plan-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
